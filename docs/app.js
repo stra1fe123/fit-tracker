@@ -349,11 +349,11 @@ function weekAvgLine() {
   const from = addDays(ui.date, -7);
   const days = {};
   db.Meals.filter(m => m.date >= from && m.date < ui.date).forEach(m => { (days[m.date] = days[m.date] || []).push(m); });
-  const n = Object.keys(days).length;
+  const trackedDays = Object.values(days).map(totals).filter(day => day.kcal > 0);
+  const n = trackedDays.length;
   if (!n) return '';
-  const sum = totals([].concat(...Object.values(days)));
+  const sum = totals(trackedDays);
   const avg = key => Math.round(sum[key] / n);
-  // n — сколько из последних 7 дней с записями
   return `<div class="muted small week-avg">Ср. за ${n} дн.: Б ${avg('protein')} · Ж ${avg('fat')} · У ${avg('carbs')} · ${avg('kcal')} ккал</div>`;
 }
 
