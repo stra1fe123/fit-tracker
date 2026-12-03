@@ -756,32 +756,6 @@ function attendanceCard() {
     }
   }
   const monthCount = [...days].filter(day => day.startsWith(month + '-')).length;
-  const mealsByDay = new Map();
-  for (const meal of db.Meals) {
-    if (!days.has(meal.date)) continue;
-    if (!mealsByDay.has(meal.date)) mealsByDay.set(meal.date, []);
-    mealsByDay.get(meal.date).push(meal);
-  }
-  const goal = targets();
-  function trainingDay(date, label) {
-    const sum = totals(mealsByDay.get(date) || []);
-    let status = 'unrated';
-    let detail = 'Нет записей питания с калориями';
-    if (sum.kcal > 0 && goal) {
-      const differences = [];
-      for (const [key, name] of [['protein', 'Белки'], ['fat', 'Жиры'], ['carbs', 'Углеводы']]) {
-        if (Math.abs(sum[key] - goal[key]) > goal[key] * 0.1 + 1e-8) {
-          differences.push(`${name} ${r1(sum[key])} из ${goal[key]} г`);
-        }
-      }
-      status = differences.length ? 'outside' : 'balanced';
-      detail = differences.join(' · ') || 'Все три показателя в пределах цели';
-    } else if (sum.kcal > 0) {
-      detail = 'Дневная цель БЖУ не задана';
-    }
-    const description = date + ' · ' + detail;
-    return `<button class="heat-day visited ${status}" data-act="attendance-detail" aria-label="${description}" title="${description}">${label}</button>`;
-  }
   function calendar(prefix) {
     const first = parseDate(prefix + '-01');
     const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -790,8 +764,7 @@ function attendanceCard() {
     for (let n = 1; n <= length; n++) {
       const date = prefix + '-' + pad(n);
       const active = days.has(date);
-      const label = yearly ? '' : n;
-      cells += active ? trainingDay(date, label) : `<span class="heat-day" title="${date}">${label}</span>`;
+      cells += `<span class="heat-day ${active ? 'visited' : ''}" title="${date}${active ? ' · тренировка' : ''}">${yearly ? '' : n}</span>`;
     }
     return `<div class="heat-grid">${yearly ? '' : ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => '<small>' + d + '</small>').join('')}${cells}</div>`;
   }
@@ -805,8 +778,6 @@ function attendanceCard() {
     <strong>${period}</strong><button class="icon-btn" aria-label="Следующий период" data-act="attendance-step" data-d="1" ${(yearly ? year >= now.slice(0,4) : month >= now.slice(0,7)) ? 'disabled' : ''}>›</button></div>
     <p>Тренировочных дней за ${yearly ? 'год' : 'месяц'} · <b>${yearly ? days.size : monthCount}</b></p>
     ${yearly ? '<div class="heat-year">' + months.map(m => '<div><small>' + monthLabel(m) + '</small>' + calendar(m) + '</div>').join('') + '</div>' : calendar(month)}
-    <div class="heat-key small"><span class="balanced">БЖУ в пределах ±10%</span><span class="outside">Есть отклонение</span><span class="unrated">Без оценки</span></div>
-    <div class="muted small" id="attendance-detail" aria-live="polite">Сравнение с текущей целью БЖУ. Нажми на день тренировки для подробностей.</div>
     </div>`;
 }
 
@@ -1080,7 +1051,6 @@ async function connect() {
 }
 
 const actions = {
-  'attendance-detail': el => { $('#attendance-detail').textContent = el.title; },
   'attendance-mode': el => {
     ui.attendancePeriod = el.dataset.mode;
     render();
