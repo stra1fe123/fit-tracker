@@ -1,47 +1,50 @@
-/* Палитра: Ink Navy #1B2A3D · Parchment Cream #EDE3C8 · Burgundy Leather #5C1F2E */
+/* Ochre, Terracotta, Olive, Milky Cream */
 :root {
-  --navy: #1b2a3d;
-  --cream: #ede3c8;
-  --burgundy: #5c1f2e;
+  --olive: #7a8450;
+  --terracotta: #b85c38;
+  --ochre: #c9973e;
+  --deep-olive: #373d27;
+  --cream: #f5ebd7;
+  --clay: #974527;
 
-  --bg: #ede3c8;
-  --card: #f7f1e1;
-  --text: #1b2a3d;
-  --muted: #6b6e6f;
-  --line: #ddd0ae;
-  --field: #efe6cf;
-  --accent: #5c1f2e;          /* фон основных кнопок */
-  --on-accent: #ede3c8;       /* текст на них */
-  --accent-text: #5c1f2e;     /* акцент как цвет текста и линий */
-  --accent-soft: #e6d2c0;
-  --danger: #a3242f;
-  --p: #1b2a3d;
-  --f: #5c1f2e;
-  --c: #a8823c;
-  --tabbar: #1b2a3d;
-  --tab-muted: #8f98a3;
-  --tab-active: #ede3c8;
+  --bg: #f5ebd7;
+  --card: #fbf6ea;
+  --text: #373d27;
+  --muted: #625f50;
+  --line: #d6c9aa;
+  --field: #eee4cf;
+  --accent: #974527;          /* фон основных кнопок */
+  --on-accent: #f5ebd7;       /* текст на них */
+  --accent-text: #974527;     /* акцент как цвет текста и линий */
+  --accent-soft: #efdbc8;
+  --danger: #9d392b;
+  --p: #373d27;
+  --f: #974527;
+  --c: #79591d;
+  --tabbar: #373d27;
+  --tab-muted: #c9c7ab;
+  --tab-active: #f5ebd7;
   --radius: 18px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111b28;
-    --card: #1b2a3d;
-    --text: #ede3c8;
-    --muted: #a19b8a;
-    --line: #2c3d53;
-    --field: #15212f;
-    --accent: #7a2c3e;
-    --on-accent: #ede3c8;
-    --accent-text: #d9a2ad;
-    --accent-soft: #33202c;
-    --danger: #e0707b;
-    --p: #9fb4cc;
-    --f: #d9a2ad;
-    --c: #d6b878;
-    --tabbar: #0b131e;
-    --tab-muted: #6f7a88;
-    --tab-active: #ede3c8;
+    --bg: #20221b;
+    --card: #373d27;
+    --text: #f5ebd7;
+    --muted: #c5bda9;
+    --line: #4a4b39;
+    --field: #292b20;
+    --accent: #974527;
+    --on-accent: #f5ebd7;
+    --accent-text: #f2ad89;
+    --accent-soft: #493226;
+    --danger: #f49c80;
+    --p: #b7c18d;
+    --f: #f2ad89;
+    --c: #e4bc72;
+    --tabbar: #24271d;
+    --tab-muted: #bcbca6;
+    --tab-active: #f5ebd7;
   }
 }
 
@@ -97,7 +100,7 @@ main {
   transition: background .2s, color .2s;
 }
 .tabs button.active { color: var(--tab-active); }
-.tabs button.active svg { background: var(--burgundy); }
+.tabs button.active svg { background: var(--clay); }
 
 .card {
   background: var(--card); border-radius: var(--radius);
@@ -150,17 +153,17 @@ label input, label select { margin-top: 4px; color: var(--text); }
 .datebar .icon-btn:disabled { opacity: .3; }
 
 /* Главная карточка дня — тёмно-синяя, как «Ink Navy» */
-.card.hero { background: var(--navy); border-color: var(--navy); color: var(--cream); }
-.card.hero .muted { color: #a7adb3; }
-.card.hero .bar { background: rgba(237, 227, 200, .15); }
+.card.hero { background: var(--deep-olive); border-color: var(--deep-olive); color: var(--cream); }
+.card.hero .muted { color: #d6d6bc; }
+.card.hero .bar { background: rgba(245, 235, 215, .15); }
 .card.hero .bar > i { background: var(--cream); }
-.card.hero .macro.p .bar > i { background: #9fb4cc; }
-.card.hero .macro.f .bar > i { background: #d9a2ad; }
-.card.hero .macro.c .bar > i { background: #d6b878; }
-.card.hero .bar.over > i { background: #e0707b; }
+.card.hero .macro.p .bar > i { background: var(--olive); }
+.card.hero .macro.f .bar > i { background: var(--terracotta); }
+.card.hero .macro.c .bar > i { background: var(--ochre); }
+.card.hero .bar.over > i { background: #f49c80; }
 @media (prefers-color-scheme: dark) {
-  .card.hero { background: var(--burgundy); border-color: var(--burgundy); }
-  .card.hero .muted { color: #c9aeb3; }
+  .card.hero { background: #523522; border-color: #523522; }
+  .card.hero .muted { color: #f1ceb8; }
 }
 
 .kcal-big { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 44px; font-weight: 600; line-height: 1; }
@@ -215,7 +218,7 @@ label input, label select { margin-top: 4px; color: var(--text); }
 .toast {
   position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-  background: var(--navy); color: var(--cream); padding: 10px 16px; border-radius: 12px; font-size: 14px;
+  background: var(--deep-olive); color: var(--cream); padding: 10px 16px; border-radius: 12px; font-size: 14px;
   transition: .2s; max-width: 90vw; z-index: 20;
 }
 .toast.show { opacity: .97; transform: translateX(-50%); }
@@ -223,10 +226,10 @@ label input, label select { margin-top: 4px; color: var(--text); }
 .empty { text-align: center; color: var(--muted); padding: 20px 0; }
 
 .ico { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.logo-bg { fill: var(--navy); }
-@media (prefers-color-scheme: dark) { .logo-bg { fill: var(--burgundy); } }
+.logo-bg { fill: var(--deep-olive); }
+@media (prefers-color-scheme: dark) { .logo-bg { fill: var(--clay); } }
 
-.card.hero .btn { background: var(--cream); color: var(--navy); }
+.card.hero .btn { background: var(--cream); color: var(--deep-olive); }
 .timer-card .kcal-big { font-variant-numeric: tabular-nums; }
 .timer-card.paused .kcal-big { opacity: .5; }
 
