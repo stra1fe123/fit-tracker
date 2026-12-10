@@ -788,6 +788,10 @@ function sessionsCard() {
   }
   const week = all.filter(s => s.date >= addDays(today(), -6));
   const avg = all.reduce((sum, s) => sum + s.duration, 0) / all.length;
+  const sessionRows = sessions => sessions.map(s => `<li>
+      <div class="info"><div>${fmtDay(s.date)}</div><div class="muted small">${esc(s.name)}</div></div>
+      <b>${fmtDuration(s.duration)}</b>
+      <button class="icon-btn" aria-label="Изменить длительность" data-act="edit-duration" data-id="${esc(s.id)}">${ICON_EDIT}</button></li>`).join('');
   return `<div class="card">
     <h2>Время тренировок</h2>
     <div class="stats">
@@ -795,9 +799,8 @@ function sessionsCard() {
       <div><b>${fmtDuration(week.reduce((sum, s) => sum + s.duration, 0))}</b><span class="muted small">время за 7 дней</span></div>
       <div><b>${fmtDuration(avg)}</b><span class="muted small">в среднем</span></div>
     </div>
-    <ul class="list mt">${all.slice(-5).reverse().map(s => `<li>
-      <div class="info"><div>${fmtDay(s.date)}</div><div class="muted small">${esc(s.name)}</div></div>
-      <b>${fmtDuration(s.duration)}</b></li>`).join('')}</ul>
+    <ul class="list mt">${sessionRows(all.slice(-5).reverse())}</ul>
+    ${all.length > 5 ? `<details><summary>Предыдущие тренировки</summary><ul class="list">${sessionRows(all.slice(0, -5).reverse())}</ul></details>` : ''}
   </div>`;
 }
 
@@ -1051,6 +1054,20 @@ async function connect() {
 }
 
 const actions = {
+  'edit-duration': el => {
+    const session = db.Sessions.find(s => s.id === el.dataset.id);
+    if (!session) return;
+    const previous = String(Math.round(session.duration / 60));
+    const value = prompt(`${session.name} · ${fmtDay(session.date)}\nДлительность в минутах (например, 75 для 1 ч 15 мин)`, previous);
+    if (value === null || value.trim() === previous) return;
+    const minutes = Number(value.trim());
+    if (!/^\d+$/.test(value.trim()) || minutes < 1 || !Number.isSafeInteger(minutes * 60)) {
+      return toast('Введи целое число минут больше нуля');
+    }
+    upsert('Sessions', { ...session, duration: minutes * 60 });
+    render();
+    toast('Длительность тренировки сохранена');
+  },
   'attendance-mode': el => {
     ui.attendancePeriod = el.dataset.mode;
     render();
