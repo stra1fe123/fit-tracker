@@ -522,13 +522,26 @@ setInterval(() => {
 // История упражнений связывается по названию: «Жим лёжа» и «жим лежа» — одно упражнение,
 // даже если его удалили и добавили снова или оно есть в разных тренировках.
 const exKey = name => String(name || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+function alternatives(e) {
+  try { return JSON.parse(setting('variants_' + e.id, '[]')); }
+  catch { return []; }
+}
+function variantNames(primary, others) {
+  const names = new Map();
+  for (const raw of [primary, ...others]) {
+    const name = raw.trim();
+    if (name && !names.has(exKey(name))) names.set(exKey(name), name);
+  }
+  return [...names.values()];
+}
 // Запись из истории относится к текущему названию упражнения (если его переименовали), иначе — к своему
 // Все известные упражнения (из тренировок и истории), по одному на название
 function knownExercises() {
   const names = new Map();
-  db.Exercises.concat(db.Log.slice().reverse()).forEach(x => {
-    const key = exKey(x.name);
-    if (key && !names.has(key)) names.set(key, x.name.trim());
+  const planned = db.Exercises.flatMap(e => variantNames(e.name, alternatives(e)));
+  planned.concat(db.Log.slice().reverse().map(l => l.name)).forEach(name => {
+    const key = exKey(name);
+    if (key && !names.has(key)) names.set(key, name.trim());
   });
   return names;
 }
@@ -627,7 +640,7 @@ function viewWorkouts() {
       return `<div class="card">
         <div class="row between"><h3 class="display" style="margin:0;font-size:22px">${esc(w.name)}</h3>
           <button class="icon-btn" data-act="edit-workout" data-id="${esc(w.id)}">${ICON_EDIT}</button></div>
-        <p class="muted small">${ex.map(e => esc(e.name)).join(' · ') || 'Нет упражнений'}</p>
+        <p class="muted small">${ex.map(e => esc(variantNames(e.name, alternatives(e)).join(' / '))).join(' · ') || 'Нет упражнений'}</p>
         <div class="row between">
           <span class="muted small">${last ? 'Последняя: ' + fmtDay(last) : 'Ещё не выполнялась'}${lastS && lastS.date === last ? ' · ' + fmtDuration(lastS.duration) : ''}</span>
           <button class="btn" data-act="start" data-id="${esc(w.id)}" ${ex.length && !ui.session ? '' : 'disabled'}>Начать</button>
@@ -650,11 +663,15 @@ function viewEdit() {
         <button class="icon-btn" data-act="ex-del" data-i="${i}">✕</button>
       </div>
       <ul class="suggest" id="ex-suggest-${i}" hidden></ul>
+      ${(x.variants || []).map((name, j) => `<div class="row mt"><input class="grow" aria-label="Замена упражнения" placeholder="Название замены" list="variant-names" data-input="variant-name" data-i="${i}" data-j="${j}" value="${esc(name)}">
+        <button class="icon-btn" aria-label="Убрать замену" data-act="variant-remove" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}
+      <button class="btn ghost" data-act="variant-add" data-i="${i}">+ Замена</button>
       <div class="row mt">
         <label class="grow">Подходы<input data-input="edit-ex" data-i="${i}" data-f="sets" inputmode="numeric" value="${esc(x.sets)}"></label>
         <label class="grow">Цель, повторов<input data-input="edit-ex" data-i="${i}" data-f="reps" inputmode="numeric" value="${esc(x.reps)}"></label>
       </div>
     </div>`).join('')}
+    <datalist id="variant-names">${[...knownExercises().values()].map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
     <button class="btn secondary block" data-act="ex-add">+ Упражнение</button>
     <div class="row mt">
       <button class="btn grow" data-act="save-workout">Сохранить</button>
@@ -683,6 +700,8 @@ function viewSession() {
       const last = lastSets(x.name);
       return `<div class="card ex-card">
         <h3>${esc(x.name)}</h3>
+        ${x.choices?.length > 1 ? `<label>Упражнение сегодня<select data-variant-slot="${i}">${x.choices.map((name,j) => `<option value="${j}" ${name === x.name ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>` : ''}
+        <button class="btn ghost small" data-act="session-replace" data-i="${i}">Другая замена…</button>
         <div class="muted small">Цель: ${x.planSets}×${x.reps || '—'}</div>
         ${last ? `<div class="small" style="color:var(--accent-text)">Прошлый раз (${fmtShort(last[0].date)}): ${fmtSets(last)}</div>` : ''}
         <div class="sets">
@@ -738,7 +757,7 @@ function exerciseOptions() {
     const id = exKey(name);
     if (id && !opts.some(o => o.id === id)) opts.push({ id, label: name.trim() + (archived ? ' (нет в тренировках)' : '') });
   };
-  workoutsSorted().forEach(w => exercisesOf(w.id).forEach(e => add(e.name, false)));
+  workoutsSorted().forEach(w => exercisesOf(w.id).forEach(e => variantNames(e.name, alternatives(e)).forEach(name => add(name, false))));
   // упражнения, которых уже нет в тренировках, но в истории они остались
   db.Log.slice().reverse().forEach(l => add(db.Exercises.some(e => e.id === l.exerciseId) ? '' : l.name, true));
   return opts;
@@ -1127,7 +1146,7 @@ const actions = {
     const w = db.Workouts.find(x => x.id === el.dataset.id);
     ui.edit = {
       id: w.id, name: w.name,
-      exercises: exercisesOf(w.id).map(e => ({ id: e.id, name: e.name, sets: String(e.sets), reps: String(e.reps), weight: String(e.weight) })),
+      exercises: exercisesOf(w.id).map(e => ({ id: e.id, name: e.name, variants: alternatives(e), sets: String(e.sets), reps: String(e.reps), weight: String(e.weight) })),
     };
     render();
     scrollTop();
@@ -1138,6 +1157,13 @@ const actions = {
     render();
   },
   'ex-del': el => { ui.edit.exercises.splice(Number(el.dataset.i), 1); render(); },
+  'variant-add': el => {
+    const x = ui.edit.exercises[el.dataset.i];
+    (x.variants ||= []).push('');
+    render();
+    $(`[data-input="variant-name"][data-i="${el.dataset.i}"][data-j="${x.variants.length - 1}"]`).focus();
+  },
+  'variant-remove': el => { ui.edit.exercises[el.dataset.i].variants.splice(el.dataset.j, 1); render(); },
   'ex-pick': el => {
     const i = el.dataset.i;
     ui.edit.exercises[i].name = el.dataset.name;
@@ -1162,6 +1188,10 @@ const actions = {
       id: x.id, workoutId: e.id, name: x.name.trim(), sets: Math.max(1, Math.round(num(x.sets))), reps: Math.round(num(x.reps)), weight: r1(num(x.weight)), order: i,
     })));
     const keep = exercises.map(x => x.id);
+    for (const x of exercises) {
+      const names = variantNames(x.name, x.variants || []).slice(1);
+      if (JSON.stringify(names) !== JSON.stringify(alternatives(x))) setSetting('variants_' + x.id, JSON.stringify(names));
+    }
     const removed = db.Exercises.filter(x => x.workoutId === e.id && !keep.includes(x.id)).map(x => x.id);
     if (removed.length) remove('Exercises', removed);
     ui.edit = null;
@@ -1184,6 +1214,7 @@ const actions = {
       startedAt: Date.now(), pausedAt: null, pausedMs: 0,
       ex: exercisesOf(w.id).map(e => ({
         exerciseId: e.id, name: e.name, reps: e.reps, weight: e.weight, planSets: e.sets,
+        choices: variantNames(e.name, alternatives(e)),
         sets: initialSets(e),
       })),
     };
@@ -1193,6 +1224,13 @@ const actions = {
     scrollTop();
   },
   'open-session': () => { ui.sessionOpen = true; render(); },
+  'session-replace': el => {
+    const x = ui.session.ex[el.dataset.i];
+    const typed = prompt('Название упражнения для этой тренировки');
+    if (!typed?.trim()) return;
+    x.choices = variantNames(x.choices?.[0] || x.name, [...(x.choices || []), typed]);
+    switchVariant(x, x.choices.find(name => exKey(name) === exKey(typed)));
+  },
   'timer-toggle': () => {
     const s = ui.session;
     if (s.pausedAt) {
@@ -1229,7 +1267,7 @@ const actions = {
   finish: () => {
     const s = ui.session;
     const rows = [];
-    s.ex.forEach(x => x.sets.forEach((st, j) => {
+    s.ex.flatMap(x => [x, ...(x.drafts || []).filter(d => d.name !== x.name)]).forEach(x => x.sets.forEach((st, j) => {
       if (st.done) rows.push({ id: uid(), date: s.date, workoutId: s.workoutId, exerciseId: x.exerciseId, name: x.name, set: j + 1, reps: Math.round(num(st.reps)), weight: r1(num(st.weight)) });
     }));
     if (!rows.length) {
@@ -1315,6 +1353,7 @@ const actions = {
 
 // Поля ввода, которые не перерисовывают весь экран (иначе на телефоне пропадает клавиатура)
 const inputs = {
+  'variant-name': el => { ui.edit.exercises[el.dataset.i].variants[el.dataset.j] = el.value; },
   'food-q': el => {
     ui.foodQuery = el.value;
     ui.pick = null;
@@ -1359,12 +1398,29 @@ document.addEventListener('input', e => {
   if (fn) fn(e.target);
 });
 
+function switchVariant(x, name) {
+  if (name === x.name) return;
+  x.choices ||= [x.name];
+  x.slotId ||= x.exerciseId;
+  x.drafts = (x.drafts || []).filter(d => d.name !== x.name);
+  x.drafts.push({ name: x.name, exerciseId: x.exerciseId, sets: x.sets });
+  const previous = x.drafts.find(d => d.name === name);
+  x.name = name;
+  x.exerciseId = name === x.choices[0] ? x.slotId : 'variant:' + exKey(name);
+  x.sets = previous?.sets || initialSets({name, sets: x.planSets, reps: x.reps});
+  saveSession();
+  render();
+}
+
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.setting) {
     setSetting(el.dataset.setting, el.value);
     $('#targets').innerHTML = targetsHtml();
     if (el.dataset.setting === 'courseStart') $('#course').innerHTML = courseHtml();
+  } else if (el.dataset.variantSlot !== undefined) {
+    const slot = ui.session.ex[el.dataset.variantSlot];
+    switchVariant(slot, slot.choices[Number(el.value)]);
   } else if (el.id === 'palette') {
     applyPalette(el.value);
     try { localStorage.setItem('ft.palette', el.value); } catch { toast('Тема выбрана до закрытия приложения'); }
