@@ -17,7 +17,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap">
-  <link rel="stylesheet" href="style.css?v=22">
+  <script>
+    function applyPalette(value) {
+      const winter = value === 'winter';
+      document.documentElement.dataset.palette = winter ? 'winter' : 'ochre';
+      const colors = winter ? ['#f2e4d1', '#14251d'] : ['#f5ebd7', '#20221b'];
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta, i) => { meta.content = colors[i]; });
+    }
+    try { applyPalette(localStorage.getItem('ft.palette')); } catch { applyPalette('ochre'); }
+  </script>
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <header class="topbar">
@@ -61,6 +70,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

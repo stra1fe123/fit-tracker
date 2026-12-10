@@ -971,6 +971,9 @@ function viewProfile() {
       <div id="course">${courseHtml()}</div>
     </div>
     <div class="card">
+      <label>Цветовая тема<select id="palette">${opt([['ochre', 'Охра и олива'], ['winter', 'Зимняя · хвоя и клюква']], document.documentElement.dataset.palette)}</select></label>
+    </div>
+    <div class="card">
       <h2>Мои данные</h2>
       <div class="row">
         <label class="grow">Пол<select data-setting="sex">${opt([['male', 'Мужской'], ['female', 'Женский']], setting('sex', 'male'))}</select></label>
@@ -1362,6 +1365,9 @@ document.addEventListener('change', e => {
     setSetting(el.dataset.setting, el.value);
     $('#targets').innerHTML = targetsHtml();
     if (el.dataset.setting === 'courseStart') $('#course').innerHTML = courseHtml();
+  } else if (el.id === 'palette') {
+    applyPalette(el.value);
+    try { localStorage.setItem('ft.palette', el.value); } catch { toast('Тема выбрана до закрытия приложения'); }
   } else if (el.id === 'prog-ex') {
     ui.progressEx = el.value;
     render();

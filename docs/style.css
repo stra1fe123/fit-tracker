@@ -245,5 +245,52 @@ label input, label select { margin-top: 4px; color: var(--text); }
 .heat-year .heat-grid { gap: 2px; margin-top: 4px; }
 .heat-year .heat-day { padding: 0; aspect-ratio: 1; border-radius: 2px; }
 .attendance .datebar strong, .heat-year small { text-transform: capitalize; }
+
+:root[data-palette="winter"] {
+  --deep-olive: #1f3b2e;
+  --clay: #7a1f2b;
+  --cream: #f2e4d1;
+  --olive: #91b399;
+  --terracotta: #d18892;
+  --ochre: #d89e7d;
+  --bg: var(--cream);
+  --card: #fff7eb;
+  --text: var(--deep-olive);
+  --muted: #68594e;
+  --line: #d9c7af;
+  --field: #f1e4d4;
+  --accent: var(--clay);
+  --on-accent: var(--cream);
+  --accent-text: var(--clay);
+  --accent-soft: #ead2d0;
+  --danger: #912d3b;
+  --p: var(--deep-olive);
+  --f: var(--clay);
+  --c: #8b4e2f;
+  --tabbar: var(--deep-olive);
+  --tab-active: var(--cream);
+  --tab-muted: #c3cdc2;
+}
+[data-palette="winter"] .card.hero { background: var(--deep-olive); border-color: var(--deep-olive); }
+[data-palette="winter"] .card.hero .muted { color: #d2d7c9; }
+[data-palette="winter"] .topbar svg g { fill: var(--cream); }
+[data-palette="winter"] .topbar svg circle { fill: #8b4e2f; stroke: var(--cream); }
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="winter"] {
+    --bg: #14251d;
+    --card: #22372c;
+    --text: var(--cream);
+    --muted: #c8c0b0;
+    --line: #405347;
+    --field: #192d22;
+    --accent-text: #f2a9b0;
+    --accent-soft: #493034;
+    --danger: #f4a1a1;
+    --p: var(--olive);
+    --f: var(--terracotta);
+    --c: var(--ochre);
+    --tabbar: #101f18;
+  }
+}
 [id^="ex-suggest-"] { background: var(--card); }
 [id^="ex-suggest-"] li::before { content: "↳ "; color: var(--muted); }
