@@ -1,0 +1,28 @@
+{
+  "name": "Fit Tracker",
+  "short_name": "Fit Tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2e4d1",
+  "theme_color": "#1f3b2e",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icons/winter-round-192.png?v=22",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/winter-round-512.png?v=22",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/winter-android-maskable.png?v=22",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

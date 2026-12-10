@@ -21,6 +21,10 @@
     function applyPalette(value) {
       const winter = value === 'winter';
       document.documentElement.dataset.palette = winter ? 'winter' : 'ochre';
+      const prefix = winter ? 'winter-' : '';
+      document.querySelector('link[rel="apple-touch-icon"]').href = 'icons/' + prefix + 'icon-180.png?v=22';
+      document.querySelector('link[rel="icon"]').href = 'icons/' + prefix + 'round-192.png?v=22';
+      document.querySelector('link[rel="manifest"]').href = prefix + 'manifest.webmanifest?v=22';
       const colors = winter ? ['#f2e4d1', '#14251d'] : ['#f5ebd7', '#20221b'];
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta, i) => { meta.content = colors[i]; });
     }
